@@ -45,6 +45,14 @@ merge**: it overwrites edits made in the admin. Use `--dry-run` to preview.
 
 Once Django owns the content, the static files it reads from become dead.
 
+The member associations do not depend on this step. `seed_content` needs
+`seed/content.json`, which is in neither git nor the Docker image, so it cannot
+run on the server — and for a long time nothing else filled the table, which is
+why the site listed fifty associations while the control panel listed none.
+Migration `catalog.0003_seed_associations` now loads the registry as part of
+`migrate`, once, into an empty table. After that the control panel owns it: the
+migration never re-adds a row an editor removed.
+
 ## API
 
 Every endpoint takes `?locale=uz|ru|en` (default `uz`). An unknown locale falls
@@ -60,8 +68,8 @@ and fill in the others later without the site rendering empty strings.
 | GET | `/api/v1/site/` | Name, tagline, contacts, social links |
 | GET | `/api/v1/home/` | Hero, section headings, CTA banner, stats |
 | GET | `/api/v1/about/` | Every about-page block |
-| GET | `/api/v1/associations/` | Published only |
-| GET | `/api/v1/associations/<slug>/` | |
+| GET | `/api/v1/associations/` | Published only. `slug`, `name`, `activity` |
+| GET | `/api/v1/associations/<slug>/` | Same fields; 404 when unpublished |
 | GET | `/api/v1/services/` | Published only |
 | GET | `/api/v1/projects/` | Blank `url` means "in development" |
 | GET | `/api/v1/partners/` | Groups with nested partners |
@@ -72,6 +80,10 @@ and fill in the others later without the site rendering empty strings.
 Association slugs are generated with the same rules as the frontend's
 `slugify()` in `src/data/associations.ts`, so existing URLs keep working. There
 is a test (`catalog.tests.SlugifyParityTests`) that fails if the two drift.
+
+An association's `chairman` and `phone` are kept for staff in the control panel
+and are deliberately not in the API: it is anonymous, and the site has never
+shown them.
 
 ### Contact endpoint
 

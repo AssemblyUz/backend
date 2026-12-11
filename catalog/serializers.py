@@ -6,8 +6,19 @@ from .models import Partner
 
 
 class AssociationSerializer(TranslatedSerializer):
+    """
+    What the public site shows of an association: its name and field of activity.
+
+    `chairman` and `phone` are deliberately absent. They are contact details the
+    control panel keeps for staff — many of the numbers are a chairman's own
+    mobile — and no page of the site has ever displayed them. This endpoint is
+    anonymous and reachable at /api/v1/, so listing them here would publish them
+    the moment the table has rows. Add them back only together with a decision
+    to show them on the site.
+    """
+
     translated_fields = ("name", "activity")
-    plain_fields = ("slug", "chairman", "phone")
+    plain_fields = ("slug",)
 
 
 class ServiceSerializer(TranslatedSerializer):

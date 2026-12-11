@@ -130,6 +130,9 @@ class SeedContentTests(TestCase):
 
     def setUp(self):
         self._patch_fixture(FIXTURE)
+        # Migration catalog.0003 fills this table with the real registry. These
+        # tests count what the command itself writes, so they start from blank.
+        Association.objects.all().delete()
 
     def _patch_fixture(self, fixture: dict):
         payload = json.dumps(fixture)
